@@ -1,5 +1,5 @@
 {
-  "name": "catskin-electron-app",
+  "name": "catskin-app",
   "version": "1.0.0",
   "description": "An Electron application with Svelte and TypeScript",
   "main": "./out/main/index.js",
