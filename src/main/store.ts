@@ -1,0 +1,31 @@
+import { ipcMain } from 'electron/main';
+import Store from 'electron-store';
+
+import type { AppSettings } from '#types/app-settings.d.ts';
+
+const schema = {
+  presetsDir: {
+    type: 'string',
+    default: '',
+  },
+  penumbraDir: {
+    type: 'string',
+    default: '',
+  },
+};
+
+const store = new Store({ schema });
+
+ipcMain.handle('store:get', (_, key: string) => store.get(key));
+ipcMain.on('store:set', (_, key: string, value: any) => {
+  console.log(`setting key ${key}`);
+  console.log(value);
+  store.set(key, value);
+});
+
+ipcMain.handle('store:getStore', () => store.store);
+ipcMain.on('store:setStore', (_, settings: AppSettings) => {
+  console.log('setting store');
+  console.dir(settings);
+  store.store = settings;
+});
