@@ -29,13 +29,16 @@
     "@electron-toolkit/eslint-config-prettier": "^3.0.1",
     "@electron-toolkit/eslint-config-ts": "^4.0.0",
     "@electron-toolkit/tsconfig": "^2.0.0",
+    "@lucide/svelte": "^1.88.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.2",
+    "daisyui": "^5.8.3",
     "electron": "^44.7.2",
     "electron-builder": "^26.15.3",
+    "electron-store": "^12.0.0",
     "electron-vite": "^6.0.0",
     "eslint": "^10.12.0",
     "eslint-plugin-svelte": "^3.23.1",
@@ -49,6 +52,8 @@
   },
   "imports": {
     "#lib": "./src/renderer/src/lib/index.js",
-    "#lib/*": "./src/renderer/src/lib/*"
+    "#lib/*": "./src/renderer/src/lib/*",
+    "#types": "./src/types/index.js",
+    "#types/*": "./src/types/*"
   }
 }
