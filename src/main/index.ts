@@ -1,8 +1,10 @@
-import { app, BrowserWindow, ipcMain } from 'electron/main';
+import { app, BrowserWindow } from 'electron/main';
 import { shell } from 'electron/common';
 import { electronApp, optimizer, is } from '@electron-toolkit/utils';
 import path from 'node:path';
 import icon from '../../resources/icon.png?asset';
+
+import { handleAssetProtocol } from './protocols/asset';
 
 function createWindow(): void {
   // Create the browser window.
@@ -50,8 +52,8 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window);
   });
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'));
+  // Protocols
+  handleAssetProtocol();
 
   createWindow();
 
@@ -73,6 +75,12 @@ app.on('window-all-closed', () => {
 
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and require them here.
+require('./store');
+
 require('./util/file-picker');
 require('./util/health-check');
-require('./store');
+
+require('./presets/list-presets');
+require('./presets/load-preset');
+
+require('./mod-meta/build-mod-meta');

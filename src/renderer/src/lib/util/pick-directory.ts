@@ -6,6 +6,6 @@ export async function pickDirectory() {
     return '';
   }
 
-  const path = result.files[0];
+  const path = result.filePaths[0];
   return path.endsWith('/') ? path : `${path}/`;
 }

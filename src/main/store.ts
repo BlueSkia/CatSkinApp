@@ -8,13 +8,17 @@ const schema = {
     type: 'string',
     default: '',
   },
+  assetsDir: {
+    type: 'string',
+    default: '',
+  },
   penumbraDir: {
     type: 'string',
     default: '',
   },
 };
 
-const store = new Store({ schema });
+export const store = new Store({ schema });
 
 ipcMain.handle('store:get', (_, key: string) => store.get(key));
 ipcMain.on('store:set', (_, key: string, value: any) => {

@@ -3,28 +3,40 @@
   import { Settings } from '@lucide/svelte';
   import { onMount } from 'svelte';
 
+  type Props = {
+    onSettingsDone?: () => void,
+  };
+
   const { ipcRenderer } = window.electron;
+
+  const {
+    onSettingsDone = () => {},
+  }: Props = $props();
 
   let dialog: HTMLDialogElement | undefined;
   let presetsDir = $state('');
+  let assetsDir = $state('');
   let penumbraDir = $state('');
 
   onMount(() => {
     ipcRenderer.invoke('store:get', 'presetsDir').then(v => presetsDir = v);
+    ipcRenderer.invoke('store:get', 'assetsDir').then(v => assetsDir = v);
     ipcRenderer.invoke('store:get', 'penumbraDir').then(v => penumbraDir = v);
   });
-
-  function open() {
-    if (dialog) {
-      dialog.showModal();
-    }
-  }
 
   async function pickPresetDir() {
     const dir = await pickDirectory();
     if (dir) {
       presetsDir = dir;
       ipcRenderer.send('store:set', 'presetsDir', dir);
+    }
+  }
+
+  async function pickAssetsDir() {
+    const dir = await pickDirectory();
+    if (dir) {
+      assetsDir = dir;
+      ipcRenderer.send('store:set', 'assetsDir', dir);
     }
   }
 
@@ -35,12 +47,17 @@
       ipcRenderer.send('store:set', 'penumbraDir', dir);
     }
   }
+
+  function close() {
+    dialog?.close();
+    onSettingsDone();
+  }
 </script>
 
 <div class="fab">
   <button
     class="btn btn-lg btn-circle btn-primary"
-    onclick={() => open()}
+    onclick={() => dialog?.showModal()}
   >
     <Settings />
   </button>
@@ -69,6 +86,23 @@
           </button>
         </div>
 
+        <p>Assets dir</p>
+        <p>
+          {#if assetsDir}
+            {assetsDir}
+          {:else}
+            <span class="not-set">(None set)</span>
+          {/if}
+        </p>
+        <div>
+          <button
+            class="btn"
+            onclick={() => pickAssetsDir()}
+          >
+            Set
+          </button>
+        </div>
+
         <p>Penumbra dir</p>
         <p>
           {#if penumbraDir}
@@ -88,9 +122,14 @@
       </div>
     </div>
 
-    <form class="actions" method="dialog">
-      <button class="btn btn-primary">Done</button>
-    </form>
+    <div class="actions">
+      <button
+        class="btn btn-primary"
+        onclick={() => close()}
+      >
+        Done
+      </button>
+    </div>
   </div>
 </dialog>
 
@@ -112,11 +151,6 @@ h3 {
 .settings-grid {
   @apply grid gap-y-2;
   grid-template-columns: 2fr 9fr 1fr;
-
-  div, p {
-    @apply outline-2 outline-red-300;
-    @apply items-center;
-  }
 
   div:nth-child(3n) {
     @apply text-right;
