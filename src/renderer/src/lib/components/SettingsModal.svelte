@@ -2,6 +2,7 @@
   import { pickDirectory } from '#lib/util/pick-directory.js';
   import { Settings } from '@lucide/svelte';
   import { onMount } from 'svelte';
+  import HealthCheck from './HealthCheck.svelte';
 
   type Props = {
     onSettingsDone?: () => void,
@@ -48,8 +49,16 @@
     }
   }
 
+  let showHealthCheck = $state(false);
+
+  function open() {
+    dialog?.showModal();
+    showHealthCheck = true;
+  }
+
   function close() {
     dialog?.close();
+    setTimeout(() => showHealthCheck = false, 250);
     onSettingsDone();
   }
 </script>
@@ -57,7 +66,7 @@
 <div class="fab">
   <button
     class="btn btn-lg btn-circle btn-primary"
-    onclick={() => dialog?.showModal()}
+    onclick={() => open()}
   >
     <Settings />
   </button>
@@ -70,7 +79,7 @@
     <div class="modal-contents">
       <div class="settings-grid">
         <p>Presets dir</p>
-        <p>
+        <p class="text-sm">
           {#if presetsDir}
             {presetsDir}
           {:else}
@@ -79,7 +88,7 @@
         </p>
         <div>
           <button
-            class="btn"
+            class="btn btn-secondary"
             onclick={() => pickPresetDir()}
           >
             Set
@@ -87,7 +96,7 @@
         </div>
 
         <p>Assets dir</p>
-        <p>
+        <p class="text-sm">
           {#if assetsDir}
             {assetsDir}
           {:else}
@@ -96,7 +105,7 @@
         </p>
         <div>
           <button
-            class="btn"
+            class="btn btn-secondary"
             onclick={() => pickAssetsDir()}
           >
             Set
@@ -104,7 +113,7 @@
         </div>
 
         <p>Penumbra dir</p>
-        <p>
+        <p class="text-sm">
           {#if penumbraDir}
             {penumbraDir}
           {:else}
@@ -113,13 +122,17 @@
         </p>
         <div>
           <button
-            class="btn"
+            class="btn btn-secondary"
             onclick={() => pickPenumbraDir()}
           >
             Set
           </button>
         </div>
       </div>
+
+      {#if showHealthCheck}
+        <HealthCheck/>
+      {/if}
     </div>
 
     <div class="actions">
