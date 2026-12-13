@@ -5,10 +5,16 @@ import * as R from 'ramda';
 import { parsePreset, type ParsedPreset } from './parse-preset';
 import { store } from '../store';
 
-async function loadPreset(filepath: string) {
+async function loadPreset(filepath: string, alreadyLoaded: string[] = []) {
+  // Keep track of which files we've read to avoid infinite loops
+  if (alreadyLoaded.includes(filepath)) {
+    return null;
+  }
+
   const pathname = path.dirname(filepath);
   try {
     const contents = await fs.readFile(filepath, { encoding: 'utf-8' });
+    alreadyLoaded.push(filepath);
 
     const presetsDir = store.get('presetsDir') as string;
     const relativeName = filepath.replace(presetsDir, '').replace(/^\//, '');
@@ -23,7 +29,7 @@ async function loadPreset(filepath: string) {
       }
 
       const inheritedParsed = await Promise.all(
-        inheritancePaths.map(f => loadPreset(path.join(pathname, f)))
+        inheritancePaths.map(f => loadPreset(path.join(pathname, f), alreadyLoaded))
       );
 
       const allMerged = inheritedParsed.reduce((prev, next) => {
