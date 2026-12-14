@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Plus } from '@lucide/svelte';
   import SettingsModal from '#lib/components/SettingsModal.svelte';
 
   import './app.css';
@@ -19,15 +18,10 @@
   }
 
   let currentPreset: Record<string, any> | null = $state(null);
-  async function loadPreset() {
-    console.info('invoking preset:load', selectedPreset);
-    currentPreset = await ipcRenderer.invoke('preset:load', selectedPreset);
-    modMeta = null;
-  }
-
   let modMeta: Record<string, any> | null = $state(null);
-  async function previewModMeta() {
-    console.info('invoking modmeta:generate');
+  async function loadPreset() {
+    console.info('invoking preset:load and modmeta:generate', selectedPreset);
+    currentPreset = await ipcRenderer.invoke('preset:load', selectedPreset);
     modMeta = await ipcRenderer.invoke('modmeta:generate', $state.snapshot(currentPreset).preset);
   }
 </script>
@@ -78,17 +72,9 @@
           </p>
         {/if} -->
         <pre class="text-sm">{JSON.stringify(currentPreset, null, 2)}</pre>
-        <!-- <button class="btn btn-sm btn-secondary">
-          <Plus size={16} />
-          Add to mod
-        </button> -->
       </div>
 
       <div class="preview-mod-meta">
-        <div>
-          <button class="btn btn-primary" onclick={() => previewModMeta()}>Preview mod meta</button>
-        </div>
-
         {#if modMeta}
           <pre class="text-sm">{modMeta}</pre>
         {/if}
