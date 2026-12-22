@@ -1,7 +1,12 @@
 <script lang="ts">
+  import ModMetaPreview from '#lib/components/ModMetaPreview.svelte';
   import SettingsModal from '#lib/components/SettingsModal.svelte';
+  import GithubIcon from '#lib/assets/github-light.svg';
+
+  import type { FullParsedPreset } from '#types/preset.d.ts';
 
   import './app.css';
+  import PresetPreview from '#lib/components/PresetPreview.svelte';
 
   const { ipcRenderer } = window.electron;
 
@@ -17,11 +22,11 @@
     loadPreset();
   }
 
-  let currentPreset: Record<string, any> | null = $state(null);
+  let currentPreset: FullParsedPreset | null = $state(null);
   let modMeta: Record<string, any> | null = $state(null);
   async function loadPreset() {
     console.info('invoking preset:load and modmeta:generate', selectedPreset);
-    currentPreset = await ipcRenderer.invoke('preset:load', selectedPreset);
+    currentPreset = await ipcRenderer.invoke('preset:load-recursive', selectedPreset);
     modMeta = await ipcRenderer.invoke('modmeta:generate', $state.snapshot(currentPreset).preset);
   }
 </script>
@@ -30,66 +35,73 @@
   <title>CatSkin</title>
 </svelte:head>
 
-<main>
-  <div class="preset-list">
-    {#await presets then presetList}
+<div class="flex flex-col">
+  <main>
+    <h1 class="text-3xl text-center font-bold">
+      Welcome to CatSkin!
+    </h1>
+
+    <div class="preset-list">
+      {#await presets then presetList}
+        <div>
+          <select
+            class="select select-sm select-primary w-full"
+            bind:value={selectedPreset}
+            onchange={() => onPresetSelect()}
+          >
+            <option value="" disabled>Select a preset...</option>
+            {#each presetList as preset}
+              <option value={preset.fullPath}>
+                {preset.relativePath}
+              </option>
+            {/each}
+          </select>
+        </div>
+      {:catch}
+        <div class="alert alert-warning" role="alert">
+          <span>No presets found!</span>
+        </div>
+      {/await}
+
       <div>
-        <select
-          class="select select-sm select-primary w-full"
-          bind:value={selectedPreset}
-          onchange={() => onPresetSelect()}
-        >
-          <option value="" disabled>Select a preset...</option>
-          {#each presetList as preset}
-            <option value={preset.fullPath}>
-              {preset.relativePath}
-            </option>
-          {/each}
-        </select>
-      </div>
-    {:catch}
-      <div class="alert alert-warning" role="alert">
-        <span>No presets found!</span>
-      </div>
-    {/await}
-
-    <div>
-      <button class="btn btn-sm btn-accent" onclick={() => listPresets()}>
-        Rescan presets
-      </button>
-    </div>
-  </div>
-
-  {#if currentPreset}
-    <div class="grid grid-cols-2">
-      <div class="preset">
-        <button class="btn btn-sm btn-primary" onclick={() => loadPreset()}>
-          Reload preset
+        <button class="btn btn-sm btn-accent" onclick={() => listPresets()}>
+          Rescan presets
         </button>
-        <!-- {#if currentPreset.preset.body?.diffuse?.base}
-          <p>
-            <img src={`asset:body/base/${currentPreset.preset.body.diffuse.base}`} alt="Meow"/>
-          </p>
-        {/if} -->
-        <pre class="text-sm">{JSON.stringify(currentPreset, null, 2)}</pre>
-      </div>
-
-      <div class="preview-mod-meta">
-        {#if modMeta}
-          <pre class="text-sm">{modMeta}</pre>
-        {/if}
       </div>
     </div>
 
-    <div class="build-buttons">
-      <label class="label">
-        <input type="checkbox" class="checkbox">
-        Full redraw
-      </label>
-      <button class="btn btn-primary">Apply</button>
-    </div>
-  {/if}
-</main>
+    {#if currentPreset}
+      <div class="preset px-4">
+        <div class="preset-tools float-right">
+          <button class="btn btn-xs btn-primary" onclick={() => loadPreset()}>
+            Reload preset
+          </button>
+          {#if modMeta}
+            <ModMetaPreview data={modMeta}/>
+          {/if}
+        </div>
+
+        <PresetPreview data={currentPreset}/>
+      </div>
+
+      <div class="build-buttons">
+        <label class="label">
+          <input type="checkbox" class="checkbox">
+          Full redraw
+        </label>
+        <button class="btn btn-primary">Apply</button>
+      </div>
+    {/if}
+  </main>
+
+  <footer class="font-bold text-center">
+    Made by Skia
+    <a href="https://github.com/BlueSkia/CatSkinApp" class="badge badge-secondary px-1">
+      <img src={GithubIcon} alt="Github" class="badge-icon">
+      Github
+    </a>
+  </footer>
+</div>
 
 <SettingsModal onSettingsDone={() => listPresets()} />
 
@@ -107,5 +119,10 @@
 
 .build-buttons {
   @apply text-center;
+}
+
+.badge-icon {
+  height: 16px;
+  width: 16px;
 }
 </style>

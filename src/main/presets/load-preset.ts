@@ -5,7 +5,16 @@ import * as R from 'ramda';
 import { parsePreset, type ParsedPreset } from './parse-preset';
 import { store } from '../store';
 
-async function loadPreset(filepath: string, alreadyLoaded: string[] = []) {
+type Inclusion = {
+  file: string,
+  includeType: string,
+};
+
+async function loadPreset(
+  filepath: string,
+  recursive = false,
+  alreadyLoaded: string[] = [],
+): Promise<ParsedPreset | null> {
   // Keep track of which files we've read to avoid infinite loops
   if (alreadyLoaded.includes(filepath)) {
     return null;
@@ -20,39 +29,84 @@ async function loadPreset(filepath: string, alreadyLoaded: string[] = []) {
     const relativeName = filepath.replace(presetsDir, '').replace(/^\//, '');
     const parsed: ParsedPreset = parsePreset(contents, relativeName);
 
-    const { inheritances, preset, validation } = parsed;
+    console.info('super parse preset plus');
+    console.dir(parsed);
 
-    for (const objPath of inheritances) {
-      let inheritancePaths = R.path([...objPath, 'inherit_from'], preset) as string | string[];
-      if (typeof inheritancePaths === 'string') {
-        inheritancePaths = [ inheritancePaths ];
-      }
+    const { includes } = parsed;
 
-      const inheritedParsed = await Promise.all(
-        inheritancePaths.map(f => loadPreset(path.join(pathname, f), alreadyLoaded))
+    if (recursive) {
+      const includeParsed = await Promise.all(
+        includes.map(inc => loadPreset(path.join(pathname, inc.file), recursive, alreadyLoaded))
       );
 
-      const allMerged = inheritedParsed.reduce((prev, next) => {
-        if (next) {
-          return R.mergeDeepLeft(prev, R.omit(['template'], next.preset));
+      type FullInclude = Inclusion & {
+        fragment: any,
+        includes: Inclusion[],
+        validation: Record<string, any>,
+      };
+
+      const fullIncludes = R.zipWith((a, b) => {
+        if (!b) {
+          return false;
         }
 
-        return prev;
-      }, preset);
+        let picked;
 
-      const mergedValidations = inheritedParsed.reduce((prev, next) => {
-        if (next) {
-          return {
-            ...prev,
-            ...next.validation,
-          }
+        if (a.includeType === 'face') {
+          picked = b.preset.face;
         }
 
-        return prev;
-      }, validation);
+        if (a.includeType === 'asymface') {
+          picked = b.preset.asymface;
+        }
 
-      parsed.preset = allMerged;
-      parsed.validation = mergedValidations;
+        if (a.includeType.startsWith('body-')) {
+          const body = a.includeType.replace('body-', '');
+          picked = b.preset.body?.find(b => b.layout === body);
+        }
+
+        return {
+          ...a,
+          fragment: picked,
+          includes: b.includes,
+          validation: b.validation,
+        };
+      }, includes, includeParsed).filter(v => Boolean(v)) as FullInclude[];
+
+      console.info('full includes');
+      console.dir(fullIncludes);
+
+      const merged = fullIncludes.reduce((prev, next) => {
+        if (next.includeType === 'face') {
+          prev.preset.face = R.mergeDeepLeft(prev.preset.face as any, next.fragment);
+        }
+
+        if (next.includeType === 'asymface') {
+          prev.preset.asymface = R.mergeDeepLeft(prev.preset.asymface as any, next.fragment);
+        }
+
+        if (next.includeType.startsWith('body-')) {
+          const body = next.includeType.replace('body-', '');
+          const target = (prev.preset.body as any[]).findIndex(b => b.layout === body);
+          prev.preset.body![target] = R.mergeDeepLeft(prev.preset.body![target], next.fragment) as any;
+        }
+
+        prev.includes = [
+          ...prev.includes,
+          ...(next.includes || []),
+        ];
+
+        prev.validation = R.mergeDeepLeft(prev.validation, (next.validation as any)) as any;
+
+        return prev;
+      }, parsed);
+
+      console.info('after merging?');
+      console.dir(merged);
+
+      console.info('------');
+
+      return merged;
     }
 
     return parsed;
@@ -65,3 +119,4 @@ async function loadPreset(filepath: string, alreadyLoaded: string[] = []) {
 }
 
 ipcMain.handle('preset:load', (_, filepath) => loadPreset(filepath));
+ipcMain.handle('preset:load-recursive', (_, filepath) => loadPreset(filepath, true));

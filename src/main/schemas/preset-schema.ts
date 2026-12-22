@@ -44,6 +44,10 @@ const textureLayoutSchema = {
     z.string(),
     z.array(z.string()),
   ]).optional(),
+  include: z.xor([
+    z.string(),
+    z.array(z.string()),
+  ]).optional(),
   diffuse: z.object(textureSectionSchema).optional(),
   normal: z.object(textureSectionSchema).optional(),
   mask: z.object(textureSectionSchema).optional(),
@@ -117,12 +121,12 @@ export const PresetSchema = z.object({
 ).refine(
   data => {
     const { body } = data as any;
-    if (body?.type) {
-      return allBodyLayouts.includes(body.type as any);
+    if (body?.layout) {
+      return allBodyLayouts.includes(body.layout as any);
     }
     return true;
   }, {
-    path: ['body', 'type'],
+    path: ['body', 'layout'],
     error: (iss: any) => {
       return `Body "${iss.input.body.type}" unknown`;
     },
@@ -135,6 +139,7 @@ export const PresetSchema = z.object({
     if (body) {
       body.reduce((prev, next) => {
         const { layout } = next;
+
         if (isMale(data)) {
           return prev && bodyLayoutsByGender.m.includes(layout);
         }
@@ -146,7 +151,7 @@ export const PresetSchema = z.object({
 
     return valid;
   }, {
-    path: ['body', 'type'],
+    path: ['body', 'layout'],
     error: (iss: any) => {
       const { input } = iss;
       let gender = '';

@@ -3,7 +3,9 @@ import * as R from 'ramda';
 
 import { bodyPaths, facePaths } from '../data/game-paths';
 
-function generateBodyRedirects(bodyPreset, targetRace) {
+import type { BodyDef, FaceDef, Preset } from '#types/preset.js';
+
+function generateBodyRedirects(bodyPreset: BodyDef, targetRace: string) {
   console.info('generating body redirects');
 
   const { diffuse, normal, mask, layout } = bodyPreset;
@@ -43,7 +45,7 @@ function generateBodyRedirects(bodyPreset, targetRace) {
   return finalRedirects;
 }
 
-function generateFaceRedirects(facePreset, targetRace, asym = false) {
+function generateFaceRedirects(facePreset: FaceDef, targetRace: string, asym = false) {
   console.info(`generating ${asym ? 'asym' : ''}face redirects`);
 
   const { diffuse, normal, mask, targets } = facePreset;
@@ -85,7 +87,7 @@ function generateFaceRedirects(facePreset, targetRace, asym = false) {
   return finalRedirects;
 }
 
-function generateModMeta(preset: any) {
+function generateModMeta(preset: Preset) {
   console.info('generating meta.json');
 
   if (preset.template) {
@@ -93,11 +95,11 @@ function generateModMeta(preset: any) {
     return '';
   }
 
-  const targetRace: string = preset.target;
+  const targetRace = preset.target;
 
-  const hasBody = Boolean(preset.body);
-  const hasFace = Boolean(preset.face);
-  const hasAsymface = Boolean(preset.asymface);
+  const hasBody = Object.hasOwn(preset, 'body') && R.isNotEmpty(preset.body);
+  const hasFace = Object.hasOwn(preset, 'face') && R.is(Object, preset.face) && R.isNotEmpty(preset.face);
+  const hasAsymface = Object.hasOwn(preset, 'asymface') && R.is(Object, preset.asymface) && R.isNotEmpty(preset.asymface);
 
   const meta = {
     FileVersion: 4,
@@ -110,7 +112,7 @@ function generateModMeta(preset: any) {
   };
 
   if (hasBody) {
-    preset.body.forEach(b => {
+    preset.body!.forEach(b => {
       const bodyRedirects = generateBodyRedirects(b, targetRace);
 
       meta.DefaultData.Files = R.mergeDeepLeft(
@@ -121,7 +123,7 @@ function generateModMeta(preset: any) {
   }
 
   if (hasFace) {
-    const faceRedirects = generateFaceRedirects(preset.asymface, targetRace, true);
+    const faceRedirects = generateFaceRedirects(preset.face!, targetRace, true);
 
     meta.DefaultData.Files = R.mergeDeepLeft(
       faceRedirects,
@@ -130,7 +132,7 @@ function generateModMeta(preset: any) {
   }
 
   if (hasAsymface) {
-    const asymfaceRedirects = generateFaceRedirects(preset.asymface, targetRace, true);
+    const asymfaceRedirects = generateFaceRedirects(preset.asymface!, targetRace, true);
 
     meta.DefaultData.Files = R.mergeDeepLeft(
       asymfaceRedirects,

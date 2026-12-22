@@ -1,0 +1,49 @@
+export type Layer = string | {
+  file: string,
+  fileOpts?: string,
+  layerOpts?: string,
+};
+
+export type TextureKindDef = {
+  base: string,
+  base_addons?: Layer[],
+  base_features?: Layer[],
+  decorations?: Layer[],
+  overlays?: Layer[],
+  post_overlays?: Layer[],
+};
+
+export type CommonKindDef = {
+  diffuse?: TextureKindDef,
+  normal?: TextureKindDef,
+  mask?: TextureKindDef,
+};
+
+export type BodyDef = CommonKindDef & {
+  layout: string,
+  glow?: boolean,
+};
+
+export type FaceDef = CommonKindDef & {
+  targets?: number[],
+};
+
+export type FullParsedPreset = {
+  preset: Preset,
+  inheritances?: string[] | string[][],
+  validation: {
+    [key: string]: {
+      success: boolean,
+      errors: any,
+    },
+  },
+};
+
+export type Preset = {
+  name: string,
+  target: string,
+  template?: boolean,
+  body?: BodyDef[],
+  face?: FaceDef,
+  asymface?: FaceDef,
+};
