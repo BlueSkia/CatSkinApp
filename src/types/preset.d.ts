@@ -14,6 +14,7 @@ export type TextureKindDef = {
 };
 
 export type CommonKindDef = {
+  include: string | string[],
   diffuse?: TextureKindDef,
   normal?: TextureKindDef,
   mask?: TextureKindDef,

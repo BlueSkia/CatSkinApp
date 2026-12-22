@@ -12,6 +12,38 @@ type FullInclude = Inclusion & {
   validation: Record<string, any>,
 };
 
+function zipIncludes(a: Inclusion, b: ParsedPreset | null) {
+  if (!b) {
+    return null;
+  }
+
+  let picked: BodyDef | FaceDef | undefined;
+
+  if (a.includeType === 'face') {
+    picked = b.preset.face as FaceDef;
+  }
+
+  if (a.includeType === 'asymface') {
+    picked = b.preset.asymface as FaceDef;
+  }
+
+  if (a.includeType.startsWith('body-')) {
+    const body = a.includeType.replace('body-', '');
+    picked = b.preset.body?.find(b => b.layout === body) as BodyDef;
+  }
+
+  if (picked) {
+    return {
+      ...a,
+      fragment: picked,
+      includes: b.includes,
+      validation: b.validation,
+    };
+  }
+
+  return null;
+}
+
 async function loadPreset(
   filepath: string,
   recursive = false,
@@ -34,69 +66,35 @@ async function loadPreset(
     console.info('super parse preset plus');
     console.dir(parsed);
 
-    const { includes } = parsed;
-
     if (recursive) {
+      const { includes } = parsed;
       const includeParsed = await Promise.all(
         includes.map(inc => loadPreset(path.join(pathname, inc.file), recursive, alreadyLoaded))
       );
 
-      const fullIncludes = R.zipWith((a, b) => {
-        if (!b) {
-          return false;
-        }
-
-        let picked: BodyDef | FaceDef | undefined;
-
-        if (a.includeType === 'face') {
-          picked = b.preset.face as FaceDef;
-        }
-
-        if (a.includeType === 'asymface') {
-          picked = b.preset.asymface as FaceDef;
-        }
-
-        if (a.includeType.startsWith('body-')) {
-          const body = a.includeType.replace('body-', '');
-          picked = b.preset.body?.find(b => b.layout === body) as BodyDef;
-        }
-
-        if (picked) {
-          return {
-            ...a,
-            fragment: picked,
-            includes: b.includes,
-            validation: b.validation,
-          };
-        }
-
-        return null;
-      }, includes, includeParsed).filter(v => Boolean(v)) as FullInclude[];
+      const fullIncludes = R.zipWith(zipIncludes, includes, includeParsed).filter(v => Boolean(v)) as FullInclude[];
 
       console.info('full includes');
       console.dir(fullIncludes);
 
       const merged = fullIncludes.reduce((prev, next) => {
         if (next.includeType === 'face') {
-          prev.preset.face = R.mergeDeepLeft(prev.preset.face as any, next.fragment);
+          prev.preset.face = R.mergeDeepLeft(prev.preset.face!, next.fragment) as FaceDef;
         }
 
         if (next.includeType === 'asymface') {
-          prev.preset.asymface = R.mergeDeepLeft(prev.preset.asymface as any, next.fragment);
+          prev.preset.asymface = R.mergeDeepLeft(prev.preset.asymface!, next.fragment) as FaceDef;
         }
 
         if (next.includeType.startsWith('body-')) {
           const body = next.includeType.replace('body-', '');
-          const target = (prev.preset.body as any[]).findIndex(b => b.layout === body);
-          prev.preset.body![target] = R.mergeDeepLeft(prev.preset.body![target], next.fragment) as any;
+          const target = (prev.preset.body as BodyDef[]).findIndex(b => b.layout === body);
+          prev.preset.body![target] = R.mergeDeepLeft(prev.preset.body![target], next.fragment) as BodyDef;
         }
 
-        prev.includes = [
-          ...prev.includes,
-          ...(next.includes || []),
-        ];
+        prev.includes = prev.includes.concat(next.includes || []);
 
-        prev.validation = R.mergeDeepLeft(prev.validation, (next.validation as any)) as any;
+        prev.validation = R.mergeDeepLeft(prev.validation, next.validation) as any;
 
         return prev;
       }, parsed);

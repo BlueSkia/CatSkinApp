@@ -4,11 +4,11 @@ import {
   getBodyIncludes,
   getFaceIncludes,
   getAsymfaceIncludes,
-} from '../util/find-preset-inheritances';
+} from '../util/find-preset-includes';
 import { validatePreset } from './validate-preset';
 
 import type { Preset } from '../schemas/preset-schema';
-import type { Inclusion } from '#types/preset.js';
+import type { BodyDef, FaceDef, Inclusion } from '#types/preset.js';
 
 export function parsePreset(contents: string, presetPath: string) {
   const parsed = parse(contents) as Preset;
@@ -24,15 +24,15 @@ export function parsePreset(contents: string, presetPath: string) {
   const includes: Inclusion[] = [];
 
   if (Array.isArray(parsed.body)) {
-    getBodyIncludes(parsed.body).forEach(v => includes.push(v));
+    getBodyIncludes(parsed.body as BodyDef[]).forEach(v => includes.push(v));
   }
 
   if (parsed.face?.include) {
-    getFaceIncludes(parsed.face).forEach(v => includes.push(v));
+    getFaceIncludes(parsed.face as FaceDef).forEach(v => includes.push(v));
   }
 
   if (parsed.asymface?.include) {
-    getAsymfaceIncludes(parsed.asymface).forEach(v => includes.push(v));
+    getAsymfaceIncludes(parsed.asymface as FaceDef).forEach(v => includes.push(v));
   }
 
   return {
