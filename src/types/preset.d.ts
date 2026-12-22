@@ -28,9 +28,14 @@ export type FaceDef = CommonKindDef & {
   targets?: number[],
 };
 
+export type Inclusion = {
+  file: string,
+  includeType: string,
+};
+
 export type FullParsedPreset = {
   preset: Preset,
-  inheritances?: string[] | string[][],
+  includes: Inclusion[],
   validation: {
     [key: string]: {
       success: boolean,

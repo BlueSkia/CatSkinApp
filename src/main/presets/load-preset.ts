@@ -4,10 +4,12 @@ import * as path from 'node:path';
 import * as R from 'ramda';
 import { parsePreset, type ParsedPreset } from './parse-preset';
 import { store } from '../store';
+import type { BodyDef, FaceDef, Inclusion } from '#types/preset.js';
 
-type Inclusion = {
-  file: string,
-  includeType: string,
+type FullInclude = Inclusion & {
+  fragment: any,
+  includes: Inclusion[],
+  validation: Record<string, any>,
 };
 
 async function loadPreset(
@@ -39,38 +41,36 @@ async function loadPreset(
         includes.map(inc => loadPreset(path.join(pathname, inc.file), recursive, alreadyLoaded))
       );
 
-      type FullInclude = Inclusion & {
-        fragment: any,
-        includes: Inclusion[],
-        validation: Record<string, any>,
-      };
-
       const fullIncludes = R.zipWith((a, b) => {
         if (!b) {
           return false;
         }
 
-        let picked;
+        let picked: BodyDef | FaceDef | undefined;
 
         if (a.includeType === 'face') {
-          picked = b.preset.face;
+          picked = b.preset.face as FaceDef;
         }
 
         if (a.includeType === 'asymface') {
-          picked = b.preset.asymface;
+          picked = b.preset.asymface as FaceDef;
         }
 
         if (a.includeType.startsWith('body-')) {
           const body = a.includeType.replace('body-', '');
-          picked = b.preset.body?.find(b => b.layout === body);
+          picked = b.preset.body?.find(b => b.layout === body) as BodyDef;
         }
 
-        return {
-          ...a,
-          fragment: picked,
-          includes: b.includes,
-          validation: b.validation,
-        };
+        if (picked) {
+          return {
+            ...a,
+            fragment: picked,
+            includes: b.includes,
+            validation: b.validation,
+          };
+        }
+
+        return null;
       }, includes, includeParsed).filter(v => Boolean(v)) as FullInclude[];
 
       console.info('full includes');

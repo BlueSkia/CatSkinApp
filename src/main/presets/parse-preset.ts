@@ -1,7 +1,6 @@
 import { parse } from 'smol-toml';
 
 import {
-  findInheritances,
   getBodyIncludes,
   getFaceIncludes,
   getAsymfaceIncludes,
@@ -9,11 +8,7 @@ import {
 import { validatePreset } from './validate-preset';
 
 import type { Preset } from '../schemas/preset-schema';
-
-type Inclusion = {
-  file: string,
-  includeType: string,
-};
+import type { Inclusion } from '#types/preset.js';
 
 export function parsePreset(contents: string, presetPath: string) {
   const parsed = parse(contents) as Preset;
@@ -42,7 +37,6 @@ export function parsePreset(contents: string, presetPath: string) {
 
   return {
     preset: parsed,
-    inheritances: findInheritances(parsed),
     includes,
     validation: {
       [presetPath]: {
