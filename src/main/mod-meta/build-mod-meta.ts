@@ -12,11 +12,11 @@ function generateBodyRedirects(bodyPreset: BodyDef, targetRace: string) {
   const baseRace = R.init(targetRace);
   const gender = R.last(targetRace);
 
-  const racesForLayout = bodyPaths[layout];
+  const racesForLayout: Record<string, Record<string, string>>  = bodyPaths[layout];
 
-  const finalRedirects = {};
+  const finalRedirects: Record<string, string> = {};
 
-  let redirectsAvailable: any;
+  let redirectsAvailable: Record<string, string>;
 
   if (layout === 'vanilla') {
     redirectsAvailable = racesForLayout[targetRace];
@@ -46,7 +46,10 @@ function generateBodyRedirects(bodyPreset: BodyDef, targetRace: string) {
 }
 
 function generateFaceRedirects(facePreset: FaceDef, targetRace: string, asym = false) {
-  console.info(`generating ${asym ? 'asym' : ''}face redirects`);
+  // asym prefix
+  const faceType = asym ? 'asymface' : 'face';
+
+  console.info(`generating ${faceType} redirects`);
 
   const { diffuse, normal, mask, targets } = facePreset;
 
@@ -54,15 +57,15 @@ function generateFaceRedirects(facePreset: FaceDef, targetRace: string, asym = f
   const racesKeys = Object.keys(racesForLayout);
   const matching = racesKeys.filter(v => v.startsWith(targetRace));
 
-  const finalRedirects = {};
+  const finalRedirects: Record<string, string> = {};
 
   matching.forEach(v => {
-    const matchingRedirects: any[] = racesForLayout[v];
+    const matchingRedirects: Record<string, string>[] = racesForLayout[v];
 
     if (diffuse) {
       matchingRedirects.forEach((redir, index) => {
         if (!targets || targets.includes(index + 1)) {
-          finalRedirects[redir.base] = `files\\${asym ? 'asym' : ''}face\\base.tex`;
+          finalRedirects[redir.base] = `files\\${faceType}\\base.tex`;
         }
       });
     }
@@ -70,7 +73,7 @@ function generateFaceRedirects(facePreset: FaceDef, targetRace: string, asym = f
     if (normal) {
       matchingRedirects.forEach((redir, index) => {
         if (!targets || targets.includes(index + 1)) {
-          finalRedirects[redir.norm] = `files\\${asym ? 'asym' : ''}face\\norm.tex`;
+          finalRedirects[redir.norm] = `files\\${faceType}\\norm.tex`;
         }
       });
     }
@@ -78,13 +81,19 @@ function generateFaceRedirects(facePreset: FaceDef, targetRace: string, asym = f
     if (mask) {
       matchingRedirects.forEach((redir, index) => {
         if (!targets || targets.includes(index + 1)) {
-          finalRedirects[redir.mask] = `files\\${asym ? 'asym' : ''}face\\mask.tex`;
+          finalRedirects[redir.mask] = `files\\${faceType}\\mask.tex`;
         }
       });
     }
   });
 
   return finalRedirects;
+}
+
+function mergeRedirects(redirects: Record<string, string>, target: Record<string, string>) {
+  for (const [ key, value ] of Object.entries(redirects)) {
+    target[key] = value;
+  }
 }
 
 function generateModMeta(preset: Preset) {
@@ -114,30 +123,18 @@ function generateModMeta(preset: Preset) {
   if (hasBody) {
     preset.body!.forEach(b => {
       const bodyRedirects = generateBodyRedirects(b, targetRace);
-
-      meta.DefaultData.Files = R.mergeDeepLeft(
-        bodyRedirects,
-        meta.DefaultData.Files,
-      );
+      mergeRedirects(bodyRedirects, meta.DefaultData.Files);
     });
   }
 
   if (hasFace) {
     const faceRedirects = generateFaceRedirects(preset.face!, targetRace, true);
-
-    meta.DefaultData.Files = R.mergeDeepLeft(
-      faceRedirects,
-      meta.DefaultData.Files,
-    );
+    mergeRedirects(faceRedirects, meta.DefaultData.Files);
   }
 
   if (hasAsymface) {
     const asymfaceRedirects = generateFaceRedirects(preset.asymface!, targetRace, true);
-
-    meta.DefaultData.Files = R.mergeDeepLeft(
-      asymfaceRedirects,
-      meta.DefaultData.Files,
-    );
+    mergeRedirects(asymfaceRedirects, meta.DefaultData.Files);
   }
 
   const json = JSON.stringify(meta, null, 2);
