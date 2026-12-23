@@ -1,5 +1,6 @@
-import { ipcMain, net } from 'electron/main';
+import { ipcMain } from 'electron/main';
 import { runCommand, runWineCommand } from './run-command';
+import { getPenumbraModDir } from '../runners/penumbra-client';
 
 export async function checkMagick() {
   try {
@@ -20,15 +21,7 @@ export async function checkTexconv() {
 }
 
 export async function checkPenumbra() {
-  try {
-    const res = await net.fetch('http://localhost:42069/api/moddirectory');
-    const text = await res.text();
-    console.info(text);
-  } catch (e) {
-    console.warn('No penumbra');
-    console.error(e);
-    throw e;
-  }
+  return getPenumbraModDir();
 }
 
 ipcMain.handle('health:magick', checkMagick);

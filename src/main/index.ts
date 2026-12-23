@@ -79,8 +79,11 @@ require('./store');
 
 require('./util/file-picker');
 require('./util/health-check');
+require('./util/temp-path');
 
 require('./presets/list-presets');
 require('./presets/load-preset');
 
 require('./mod-meta/build-mod-meta');
+
+require('./runners/run-all');

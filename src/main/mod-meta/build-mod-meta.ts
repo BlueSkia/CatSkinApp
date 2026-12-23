@@ -2,6 +2,7 @@ import { ipcMain } from 'electron/main';
 import * as R from 'ramda';
 
 import { bodyPaths, facePaths } from '../data/game-paths';
+import { store } from '../store';
 
 import type { BodyDef, FaceDef, Preset } from '#types/preset.js';
 
@@ -31,11 +32,11 @@ function generateBodyRedirects(bodyPreset: BodyDef, targetRace: string) {
   }
 
   if (diffuse) {
-    finalRedirects[redirectsAvailable.base] = `files\\body\\${layout}_base.tex`;
+    finalRedirects[redirectsAvailable.base] = `files\\body\\${layout}_diffuse.tex`;
   }
 
   if (normal) {
-    finalRedirects[redirectsAvailable.norm] = `files\\body\\${layout}_norm.tex`;
+    finalRedirects[redirectsAvailable.norm] = `files\\body\\${layout}_normal.tex`;
   }
 
   if (mask) {
@@ -65,7 +66,7 @@ function generateFaceRedirects(facePreset: FaceDef, targetRace: string, asym = f
     if (diffuse) {
       matchingRedirects.forEach((redir, index) => {
         if (!targets || targets.includes(index + 1)) {
-          finalRedirects[redir.base] = `files\\${faceType}\\base.tex`;
+          finalRedirects[redir.base] = `files\\${faceType}\\diffuse.tex`;
         }
       });
     }
@@ -73,7 +74,7 @@ function generateFaceRedirects(facePreset: FaceDef, targetRace: string, asym = f
     if (normal) {
       matchingRedirects.forEach((redir, index) => {
         if (!targets || targets.includes(index + 1)) {
-          finalRedirects[redir.norm] = `files\\${faceType}\\norm.tex`;
+          finalRedirects[redir.norm] = `files\\${faceType}\\normal.tex`;
         }
       });
     }
@@ -112,7 +113,7 @@ function generateModMeta(preset: Preset) {
 
   const meta = {
     FileVersion: 4,
-    Name: 'Generated CatSkin',
+    Name: store.get('generatedModName'),
     Author: 'CatSkin',
     Version: '1.0',
     DefaultData: {

@@ -1,8 +1,13 @@
-export type Layer = string | {
+export type TextureKind = 'body' | 'face' | 'asymface';
+export type TextureType = 'diffuse' | 'normal' | 'mask';
+
+export type LayerObj =  {
   file: string,
   fileOpts?: string,
   layerOpts?: string,
 };
+
+export type Layer = string | LayerObj;
 
 export type TextureKindDef = {
   base: string,

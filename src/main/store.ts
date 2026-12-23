@@ -3,6 +3,13 @@ import Store from 'electron-store';
 
 import type { AppSettings } from '#types/app-settings.d.ts';
 
+type SettingsStore = {
+  presetsDir: string,
+  assetsDir: string,
+  penumbraDir: string,
+  generatedModName: string,
+};
+
 const schema = {
   presetsDir: {
     type: 'string',
@@ -16,9 +23,13 @@ const schema = {
     type: 'string',
     default: '',
   },
+  generatedModName: {
+    type: 'string',
+    default: 'Generated CatSkin',
+  },
 };
 
-export const store = new Store({ schema });
+export const store = new Store<SettingsStore>({ schema });
 
 ipcMain.handle('store:get', (_, key: string) => store.get(key));
 ipcMain.on('store:set', (_, key: string, value: any) => {

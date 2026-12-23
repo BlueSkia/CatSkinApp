@@ -18,11 +18,13 @@
   let presetsDir = $state('');
   let assetsDir = $state('');
   let penumbraDir = $state('');
+  let generatedModName = $state(''); // WIP
 
   onMount(() => {
     ipcRenderer.invoke('store:get', 'presetsDir').then(v => presetsDir = v);
     ipcRenderer.invoke('store:get', 'assetsDir').then(v => assetsDir = v);
     ipcRenderer.invoke('store:get', 'penumbraDir').then(v => penumbraDir = v);
+    ipcRenderer.invoke('store:get', 'generatedModName').then(v => generatedModName = v);
   });
 
   async function pickPresetDir() {

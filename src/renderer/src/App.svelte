@@ -29,6 +29,36 @@
     currentPreset = await ipcRenderer.invoke('preset:load-recursive', selectedPreset);
     modMeta = await ipcRenderer.invoke('modmeta:generate', $state.snapshot(currentPreset).preset);
   }
+
+  let tempDir = $state('');
+  async function getTempDir() {
+    tempDir = await ipcRenderer.invoke('info:temp-path');
+  }
+
+  let requestFullRedraw = $state(false);
+  let runnerStatus = $state('idle');
+  let runnerError = $state('');
+  let runResult: any = $state(null);
+  async function runAll() {
+    runnerStatus = 'running';
+    runnerError = '';
+
+    try {
+      const result = await ipcRenderer.invoke(
+        'catskin:run',
+        $state.snapshot(currentPreset),
+        $state.snapshot(modMeta),
+        requestFullRedraw,
+      );
+
+      runnerStatus = 'success';
+      runResult = result;
+    } catch (e) {
+      runnerStatus = 'error';
+      runnerError = 'Nope';
+      console.error(e);
+    }
+  }
 </script>
 
 <svelte:head>
@@ -86,11 +116,30 @@
 
       <div class="build-buttons">
         <label class="label">
-          <input type="checkbox" class="checkbox">
+          <input
+            type="checkbox"
+            class="checkbox"
+            bind:checked={requestFullRedraw}
+            disabled={runnerStatus === 'running'}
+          >
           Full redraw
         </label>
-        <button class="btn btn-primary">Apply</button>
+
+        <button
+          class="btn btn-primary"
+          onclick={() => runAll()}
+          disabled={runnerStatus === 'running'}
+        >
+          Apply
+        </button>
+        <br/>
+        {#if runnerError}
+          <span class="text-red-700">{runnerError}</span>
+        {/if}
       </div>
+      {#if runnerStatus === 'success' && runResult}
+        <pre>{JSON.stringify(runResult, null, 2)}</pre>
+      {/if}
     {/if}
   </main>
 

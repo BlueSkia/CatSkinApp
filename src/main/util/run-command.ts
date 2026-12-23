@@ -1,18 +1,19 @@
 import { execFile } from 'node:child_process';
-import { platform } from 'node:os';
 import { promisify } from 'node:util';
+import { isWin } from './os';
 
 import type {
   ExecFileOptionsWithBufferEncoding,
   ExecFileOptionsWithStringEncoding,
 } from 'node:child_process';
 
-const isWin = platform() === 'win32';
+type ExecFileOpts = ExecFileOptionsWithBufferEncoding |
+                    ExecFileOptionsWithStringEncoding;
 
 export function runCommand(
   cmd: string,
   args: string[] = [],
-  opts: ExecFileOptionsWithBufferEncoding | ExecFileOptionsWithStringEncoding = {},
+  opts: ExecFileOpts = {},
 ) {
   return promisify(execFile)(cmd, args, opts);
 }
@@ -20,7 +21,7 @@ export function runCommand(
 export function runWineCommand(
   cmd: string,
   args: string[] = [],
-  opts: ExecFileOptionsWithBufferEncoding | ExecFileOptionsWithStringEncoding = {},
+  opts: ExecFileOpts = {},
 ) {
   if (!isWin) {
     return runCommand('wine', [cmd, ...args], {
