@@ -11,6 +11,7 @@ export const bodyLayoutsByGender = {
   f: [
     'vanilla',
     'bibo',
+    'treTrans',
     'gen3',
     'biboGen3',
     'eve',

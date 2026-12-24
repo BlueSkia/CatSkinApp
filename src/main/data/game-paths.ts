@@ -108,6 +108,38 @@ export const bodyPaths = {
       mask: 'chara/bibo_hroth_mask.tex',
     },
   },
+  treTrans: {
+    common: {
+      base: 'chara/tre_trans_mid_base.tex',
+      norm: 'chara/tre_trans_mid_norm.tex',
+      mask: 'chara/tre_trans_mid_mask.tex',
+    },
+    highlander: {
+      base: 'chara/tre_trans_high_base.tex',
+      norm: 'chara/tre_trans_high_norm.tex',
+      mask: 'chara/tre_trans_high_mask.tex',
+    },
+    raen: {
+      base: 'chara/tre_trans_raen_base.tex',
+      norm: 'chara/tre_trans_raen_norm.tex',
+      mask: 'chara/tre_trans_raen_mask.tex',
+    },
+    xaela: {
+      base: 'chara/tre_trans_xaela_base.tex',
+      norm: 'chara/tre_trans_xaela_norm.tex',
+      mask: 'chara/tre_trans_xaela_mask.tex',
+    },
+    viera: {
+      base: 'chara/tre_trans_viera_base.tex',
+      norm: 'chara/tre_trans_viera_norm.tex',
+      mask: 'chara/tre_trans_viera_mask.tex',
+    },
+    hrothgar: {
+      base: 'chara/tre_trans_hroth_base.tex',
+      norm: 'chara/tre_trans_hroth_norm.tex',
+      mask: 'chara/tre_trans_hroth_mask.tex',
+    },
+  },
   gen3: {
     common: {
       base: 'chara/human/c0201/obj/body/b0001/texture/tfgen3midf_d.tex',
