@@ -8,7 +8,7 @@
   Preview <code>meta.json</code>
 </button>
 
-<dialog class="modal" bind:this={dialog}>
+<dialog class="modal text-left" bind:this={dialog}>
   <div class="modal-box">
     <h3>
       <code>meta.json</code> preview

@@ -1,12 +1,12 @@
 <script lang="ts">
   import ModMetaPreview from '#lib/components/ModMetaPreview.svelte';
+  import PresetPreview from '#lib/components/PresetPreview.svelte';
   import SettingsModal from '#lib/components/SettingsModal.svelte';
   import GithubIcon from '#lib/assets/github-light.svg';
 
   import type { FullParsedPreset } from '#types/preset.d.ts';
 
   import './app.css';
-  import PresetPreview from '#lib/components/PresetPreview.svelte';
 
   const { ipcRenderer } = window.electron;
 
