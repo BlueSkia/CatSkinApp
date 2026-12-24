@@ -66,9 +66,20 @@ function createMagickArgs(spec: TextureSpec) {
   }
 
   R.tail(stack).forEach(layer => {
+    let { layerOpts } = layer;
+
+    if (layerOpts) {
+      // Ensure that there's a `-composite` switch
+      if (!layerOpts.endsWith('-composite')) {
+        layerOpts = `${layerOpts} -composite`;
+      }
+    } else {
+      layerOpts = '-compose over -composite';
+    }
+
     const normalizedLayer = {
       ...layer,
-      layerOpts: layer.layerOpts || '-compose over -composite',
+      layerOpts,
     };
     layers.push(...layerToArgs(normalizedLayer));
   });
@@ -97,7 +108,7 @@ export async function bakeTexture(spec: TextureSpec) {
     console.info(out.stdout);
   } catch(error) {
     console.error(error);
-    return {
+    throw {
       success: false,
       message: 'something went wrong with magick',
       error,

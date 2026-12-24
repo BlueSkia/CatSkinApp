@@ -18,7 +18,7 @@ export async function ddsToTex(ddsFile: string) {
     // No longer needed
     await fs.rm(ddsFile);
   } catch (error) {
-    return {
+    throw {
       success: false,
       message: 'something went wrong with ddsToTex',
       error,

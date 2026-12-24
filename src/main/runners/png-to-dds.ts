@@ -35,7 +35,7 @@ export async function pngToDDS(pngFile: string) {
     fs.rm(pngFile);
   } catch (error) {
     console.error(error);
-    return {
+    throw {
       success: false,
       message: 'something went wrong with texconv',
       error,
