@@ -39,6 +39,8 @@ export async function fakeReloadMod() {
       }),
     });
 
+    await new Promise(res => setTimeout(res, 125))
+
     await net.fetch(`${apiPrefix}/setmodsettings`, {
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
