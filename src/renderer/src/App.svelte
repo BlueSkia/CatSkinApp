@@ -11,6 +11,16 @@
   const { ipcRenderer } = window.electron;
 
   let presets = $state(ipcRenderer.invoke('presets:list'));
+  let filterPresets = $state(true);
+
+  function maybeListPreset(presetPath: string) {
+    if (filterPresets) {
+      const components = presetPath.split('/');
+      return components.every(c => !c.startsWith('_'));
+    }
+
+    return true;
+  }
 
   function listPresets() {
     console.info('listing presets');
@@ -28,11 +38,6 @@
     console.info('invoking preset:load and modmeta:generate', selectedPreset);
     currentPreset = await ipcRenderer.invoke('preset:load-recursive', selectedPreset);
     modMeta = await ipcRenderer.invoke('modmeta:generate', $state.snapshot(currentPreset).preset);
-  }
-
-  let tempDir = $state('');
-  async function getTempDir() {
-    tempDir = await ipcRenderer.invoke('info:temp-path');
   }
 
   let requestFullRedraw = $state(false);
@@ -81,9 +86,11 @@
           >
             <option value="" disabled>Select a preset...</option>
             {#each presetList as preset}
-              <option value={preset.fullPath}>
-                {preset.relativePath}
-              </option>
+              {#if maybeListPreset(preset.relativePath)}
+                <option value={preset.fullPath}>
+                  {preset.relativePath}
+                </option>
+              {/if}
             {/each}
           </select>
         </div>
@@ -97,49 +104,63 @@
         <button class="btn btn-sm btn-accent" onclick={() => listPresets()}>
           Rescan presets
         </button>
+
+        <label class="text-sm">
+          <input type="checkbox" class="checkbox checkbox-secondary" bind:checked={filterPresets}>
+          Filter
+        </label>
       </div>
     </div>
 
     {#if currentPreset}
       <div class="preset px-4">
         <div class="preset-tools float-right">
-          <button class="btn btn-xs btn-primary" onclick={() => loadPreset()}>
-            Reload preset
-          </button>
-          {#if modMeta}
-            <ModMetaPreview data={modMeta}/>
-          {/if}
+          <div class="text-right mb-4">
+            <button class="btn btn-xs btn-primary" onclick={() => loadPreset()}>
+              Reload preset
+            </button>
+            {#if modMeta}
+              <ModMetaPreview data={modMeta}/>
+            {/if}
+          </div>
+
+          <div class="build-buttons text-right">
+            <button
+              class={
+                [
+                  'btn btn-primary btn-sm outline-2 mr-2',
+                  runnerStatus === 'success' && 'outline-green-800'
+                ]
+              }
+              onclick={() => { requestFullRedraw = false; runAll() }}
+              disabled={runnerStatus === 'running'}
+            >
+              Build and apply
+            </button>
+
+            <button
+              class={
+                [
+                  'btn btn-accent btn-sm outline-2',
+                  runnerStatus === 'success' && 'outline-green-800'
+                ]
+              }
+              onclick={() => { requestFullRedraw = true; runAll() }}
+              disabled={runnerStatus === 'running'}
+            >
+              With full redraw
+            </button>
+
+            <br/>
+
+            {#if runnerError}
+              <span class="text-red-700">{runnerError}</span>
+            {/if}
+          </div>
         </div>
 
         <PresetPreview data={currentPreset}/>
       </div>
-
-      <div class="build-buttons">
-        <label class="label">
-          <input
-            type="checkbox"
-            class="checkbox"
-            bind:checked={requestFullRedraw}
-            disabled={runnerStatus === 'running'}
-          >
-          Full redraw
-        </label>
-
-        <button
-          class="btn btn-primary"
-          onclick={() => runAll()}
-          disabled={runnerStatus === 'running'}
-        >
-          Apply
-        </button>
-        <br/>
-        {#if runnerError}
-          <span class="text-red-700">{runnerError}</span>
-        {/if}
-      </div>
-      {#if runnerStatus === 'success' && runResult}
-        <pre>{JSON.stringify(runResult, null, 2)}</pre>
-      {/if}
     {/if}
   </main>
 
@@ -164,10 +185,6 @@
   div:first-child {
     @apply w-sm mr-4;
   }
-}
-
-.build-buttons {
-  @apply text-center;
 }
 
 .badge-icon {
