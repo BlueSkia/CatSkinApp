@@ -108,7 +108,7 @@ export const bodyPaths = {
       mask: 'chara/bibo_hroth_mask.tex',
     },
   },
-  treTrans: {
+  tre_trans: {
     common: {
       base: 'chara/tre_trans_mid_base.tex',
       norm: 'chara/tre_trans_mid_norm.tex',
@@ -172,7 +172,7 @@ export const bodyPaths = {
       mask: 'chara/human/c1601/obj/body/b0001/texture/v01_tf3gen3hrothf_s.tex',
     },
   },
-  biboGen3: {
+  bibo_gen3: {
     common: {
       base: 'chara/tfgen3midf_d.tex',
       norm: 'chara/tfgen3midf_n.tex',
@@ -251,7 +251,7 @@ export const bodyPaths = {
       mask: 'chara/nyaughty/eve/gen3_skin_mask.tex',
     },
   },
-  eveVanilla: {
+  eve_vanilla: {
     common: {
       base: 'chara/nyaughty/eve/vanilla_midlander_base.tex',
       norm: 'chara/nyaughty/eve/vanilla_midlander_norm.tex',
@@ -268,7 +268,7 @@ export const bodyPaths = {
       mask: 'chara/nyaughty/eve/vanilla_aura_mask.tex',
     },
   },
-  eveBibo: {
+  eve_bibo: {
     common: {
       base: 'chara/nyaughty/eve/bozo_midlander_base.tex',
       norm: 'chara/nyaughty/eve/bozo_midlander_norm.tex',
@@ -312,7 +312,7 @@ export const bodyPaths = {
       mask: 'chara/human/c1701/obj/body/b0001/texture/c1701b0001_b_s.tex',
     },
   },
-  tbseVanilla: {
+  tbse_vanilla: {
     common: {
       base: 'chara/human/c0101/obj/body/b0001/texture/c0101b0001_d.tex',
       norm: 'chara/human/c0101/obj/body/b0001/texture/c0101b0001_n.tex',

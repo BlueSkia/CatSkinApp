@@ -6,16 +6,16 @@ export const bodyLayoutsByGender = {
   m: [
     'vanilla',
     'tbse',
-    'tbseVanilla',
+    'tbse_vanilla',
   ] satisfies AvailableBody[],
   f: [
     'vanilla',
     'bibo',
-    'treTrans',
+    'tre_trans',
     'gen3',
-    'biboGen3',
+    'bibo_gen3',
     'eve',
-    'eveVanilla',
-    'eveBibo',
+    'eve_vanilla',
+    'eve_bibo',
   ] satisfies AvailableBody[],
 } as const;
