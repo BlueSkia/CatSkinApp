@@ -1,6 +1,6 @@
-# catskin-electron-app
+# catskin-app
 
-An Electron application with Svelte and TypeScript
+Dynamically build texture modpacks for FFXIV
 
 ## Recommended IDE Setup
 
